@@ -69,10 +69,9 @@ read -r -p "Continue? [y/N] " confirm
 sed -i.bak -E "s|^rootProject\.name = \".*\"|rootProject.name = \"$NAME\"|" settings.gradle.kts
 
 # 2. build.gradle.kts — group, version, docker image name.
-# Use [[:space:]]* instead of \s for portability (BSD sed, including macOS, has no \s).
 sed -i.bak -E "s|^group = \".*\"|group = \"$GROUP\"|" build.gradle.kts
 sed -i.bak -E "s|^version = \".*\"|version = \"$VERSION\"|" build.gradle.kts
-sed -i.bak -E "s|^([[:space:]]+name = )\".*\"|\1\"$IMAGE\"|" build.gradle.kts
+sed -i.bak -E "s|^val dockerImageName = \".*\"|val dockerImageName = \"$IMAGE\"|" build.gradle.kts
 
 # 3. Move Kotlin sources to the new package.
 OLD_PACKAGE="my.bootstrap"
