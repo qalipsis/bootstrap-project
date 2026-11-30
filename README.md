@@ -149,8 +149,11 @@ The full setup (token creation, Gradle plugin, CI publication) is documented in
 
 ```bash
 # 1. Generate a token in QALIPSIS Cloud (Settings → API Tokens, write:scenario + read:scenario).
-# 2. Drop it into ~/.gradle/gradle.properties:
+# 2. Add it to the gradle.properties of your Gradle user home, never to the one of the project:
+#       ~/.gradle/gradle.properties on Linux and macOS,
+#       %USERPROFILE%\.gradle\gradle.properties on Windows
 #       qalipsis.cloud.registry.token=<your token>
+#    (see docs/cloud.md for the commands creating the folder and adding the line on each system)
 # 3. Uncomment the cloud plugin in build.gradle.kts.
 # 4. Publish.
 ./gradlew qalipsisPublish

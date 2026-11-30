@@ -14,19 +14,58 @@ Once you have a working scenario locally, you can push it to
 
 ## 2. Configure the project
 
-Add the token to a file Gradle reads but **never commit it**. The simplest option is your
-user-level `~/.gradle/gradle.properties` (already outside the repo):
+The token goes into the `gradle.properties` of your **Gradle user home**, outside of the
+project, so that it can never be committed:
 
-```properties
-qalipsis.cloud.registry.token=<paste your token here>
+- Linux and macOS: `~/.gradle/gradle.properties`
+- Windows: `%USERPROFILE%\.gradle\gradle.properties` (for example
+  `C:\Users\<you>\.gradle\gradle.properties`)
+
+Do **not** put it into the `gradle.properties` of this project, which is committed.
+
+Run the command of your system, after replacing `<your-api-key>` with your token. It creates the
+folder if it does not exist and appends the property, with comments explaining it, at the end of the
+file (the file is created if needed, and its existing content is kept).
+
+**Linux and macOS**
+
+```bash
+mkdir -p ~/.gradle
+cat >> ~/.gradle/gradle.properties <<'EOF'
+
+# QALIPSIS Cloud: API key of the Gradle plugin io.qalipsis.cloud, to deploy your scenarios.
+# Keep it secret and never commit it. Manage your keys on https://app.qalipsis.io/tokens
+qalipsis.cloud.registry.token=<your-api-key>
+EOF
 ```
 
-For convenience, a commented-out `qalipsis.cloud.registry.token=` line is already present
-in the project's [`gradle.properties`](../gradle.properties) — but **do not put
-your real token there** unless you can guarantee the file will never be committed. Prefer
-`~/.gradle/gradle.properties` (user-level) or `gradle-local.properties` next to
-`build.gradle.kts` (already in `.gitignore`) for project-local overrides such as CI or
-multi-tenant setups.
+**Windows (PowerShell)**
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gradle" | Out-Null
+Add-Content -Encoding ASCII -Path "$env:USERPROFILE\.gradle\gradle.properties" -Value @(
+  ''
+  '# QALIPSIS Cloud: API key of the Gradle plugin io.qalipsis.cloud, to deploy your scenarios.'
+  '# Keep it secret and never commit it. Manage your keys on https://app.qalipsis.io/tokens'
+  'qalipsis.cloud.registry.token=<your-api-key>'
+)
+```
+
+**Windows (Command Prompt)**: keep the `^` before `<` and `>` if you leave the placeholder, remove
+them with it when you paste your token.
+
+```bat
+if not exist "%USERPROFILE%\.gradle" mkdir "%USERPROFILE%\.gradle"
+(
+echo.
+echo # QALIPSIS Cloud: API key of the Gradle plugin io.qalipsis.cloud, to deploy your scenarios.
+echo # Keep it secret and never commit it. Manage your keys on https://app.qalipsis.io/tokens
+echo qalipsis.cloud.registry.token=^<your-api-key^>
+) >> "%USERPROFILE%\.gradle\gradle.properties"
+```
+
+Set the token **before** enabling the plugin: the plugin cannot be applied without it. In CI, pass it
+as a Gradle option instead (see [CI publication](#ci-publication)).
 
 ## 3. Enable the Gradle plugin
 
@@ -34,8 +73,8 @@ In `build.gradle.kts`, uncomment the cloud plugin:
 
 ```kotlin
 plugins {
-    id("io.qalipsis.bootstrap") version "0.1.5"
-    id("io.qalipsis.cloud") version "0.1.5"   // <-- uncomment me
+    alias(libs.plugins.qalipsis.bootstrap)
+    alias(libs.plugins.qalipsis.cloud)   // <-- uncomment me
     // ...
 }
 ```
