@@ -57,7 +57,7 @@ jobs:
       - name: Publish to QALIPSIS Cloud
         # Only runs if the QALIPSIS_CLOUD_TOKEN secret is configured.
         if: env.QALIPSIS_CLOUD_TOKEN != ''
-        run: ./gradlew qalipsisCloudPublish -Pqalipsis.cloud.registry.token="$QALIPSIS_CLOUD_TOKEN"
+        run: ./gradlew qalipsisPublish -Pqalipsis.cloud.registry.token="$QALIPSIS_CLOUD_TOKEN"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3

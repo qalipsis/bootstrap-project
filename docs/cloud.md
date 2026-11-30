@@ -43,7 +43,7 @@ plugins {
 ## 4. Publish
 
 ```bash
-./gradlew qalipsisCloudPublish
+./gradlew qalipsisPublish
 ```
 
 The command takes seconds to a couple of minutes. On success, your scenarios appear in the
@@ -54,7 +54,7 @@ QALIPSIS Cloud UI when you create a new campaign.
 For CI, expose the token as a secret named `QALIPSIS_CLOUD_TOKEN` and pass it to Gradle:
 
 ```bash
-./gradlew qalipsisCloudPublish -Pqalipsis.cloud.registry.token=$QALIPSIS_CLOUD_TOKEN
+./gradlew qalipsisPublish -Pqalipsis.cloud.registry.token=$QALIPSIS_CLOUD_TOKEN
 ```
 
 The provided `.github/workflows/release.yml` does exactly this on tag push when the secret is set.

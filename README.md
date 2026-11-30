@@ -153,7 +153,7 @@ The full setup (token creation, Gradle plugin, CI publication) is documented in
 #       qalipsis.cloud.registry.token=<your token>
 # 3. Uncomment the cloud plugin in build.gradle.kts.
 # 4. Publish.
-./gradlew qalipsisCloudPublish
+./gradlew qalipsisPublish
 ```
 
 The provided `.github/workflows/release.yml` will publish automatically on tag push when the
