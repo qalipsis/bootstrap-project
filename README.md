@@ -29,7 +29,11 @@ loop.
 
 ## Prerequisites
 
-- **JDK 11 or later** (Temurin recommended).
+- **Any JDK, 8 or later, to start Gradle** — including JDK 22, 25 or newer. Gradle itself and your
+  scenarios then run on **JDK 21**: the Gradle daemon (`gradle/gradle-daemon-jvm.properties`) and the
+  Kotlin toolchain (`kotlin { jvmToolchain(21) }` in `build.gradle.kts`) ask for it, and Gradle downloads it
+  into `~/.gradle/jdks` when it is missing (from the Foojay API, declared in `settings.gradle.kts`). So a
+  newer JDK on your machine never meets an older Gradle or Kotlin. The first build needs internet for it.
 - A Kotlin-aware editor — [IntelliJ IDEA](https://www.jetbrains.com/idea/),
   [VS Code + Kotlin](https://marketplace.visualstudio.com/items?itemName=fwcd.kotlin), or any
   [IDE that supports Kotlin](https://kotlinlang.org/docs/kotlin-ide.html).
@@ -145,11 +149,14 @@ The full setup (token creation, Gradle plugin, CI publication) is documented in
 
 ```bash
 # 1. Generate a token in QALIPSIS Cloud (Settings → API Tokens, write:scenario + read:scenario).
-# 2. Drop it into ~/.gradle/gradle.properties:
+# 2. Add it to the gradle.properties of your Gradle user home, never to the one of the project:
+#       ~/.gradle/gradle.properties on Linux and macOS,
+#       %USERPROFILE%\.gradle\gradle.properties on Windows
 #       qalipsis.cloud.registry.token=<your token>
+#    (see docs/cloud.md for the commands creating the folder and adding the line on each system)
 # 3. Uncomment the cloud plugin in build.gradle.kts.
 # 4. Publish.
-./gradlew qalipsisCloudPublish
+./gradlew qalipsisPublish
 ```
 
 The provided `.github/workflows/release.yml` will publish automatically on tag push when the
@@ -180,3 +187,10 @@ products that fund the project's development:
 Even just starring the [GitHub repo](https://github.com/qalipsis), filing issues, or sharing
 a scenario in the [examples repo](https://github.com/qalipsis/qalipsis-examples) is a real
 help — thank you!
+
+## License
+
+The bootstrap project is distributed under the Apache License 2.0, the terms can be read [here](./LICENSE). Projects
+created from it belong to their authors, who choose the license of their own code. Running a scenario relies on the
+QALIPSIS runtime, which is dual-licensed under the GNU AGPL 3.0 or a commercial license, at your choice:
+see [LICENSE-COMMERCIAL.md](https://github.com/qalipsis/qalipsis-oss/blob/main/LICENSE-COMMERCIAL.md).

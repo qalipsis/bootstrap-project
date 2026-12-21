@@ -23,7 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        java: ['11', '17', '21']
+        # The JDK that starts Gradle: the oldest and the newest supported. Gradle and the scenarios always run
+        # on JDK 21 (daemon JVM criteria and Kotlin toolchain), which Gradle downloads.
+        java: ['11', '25']
 
     steps:
       - name: Checkout
@@ -36,17 +38,25 @@ jobs:
           distribution: temurin
 
       - name: Set up Gradle (with cache + wrapper validation)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build
+        # The Docker-based test is skipped on macOS and Windows, which provide no Docker for Linux images.
         run: ./gradlew clean build
+
+      - name: Start the mock backend
+        # qalipsisRunAllScenarios targets the httpbin of docker-compose.yml on localhost:8080.
+        # Only the Linux runners provide Docker.
+        if: runner.os == 'Linux'
+        run: docker compose up -d --wait
 
       - name: Run all scenarios
         # Smoke-test the example end-to-end so the bootstrap is always known-good.
+        if: runner.os == 'Linux'
         run: ./gradlew qalipsisRunAllScenarios
 
       - name: Upload distribution archive
-        if: matrix.os == 'ubuntu-latest' && matrix.java == '11'
+        if: matrix.os == 'ubuntu-latest' && matrix.java == '25'
         uses: actions/upload-artifact@v4
         with:
           name: scenarios-dist

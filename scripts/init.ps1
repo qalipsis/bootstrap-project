@@ -54,7 +54,7 @@ Replace-InFile 'settings.gradle.kts' '(?m)^rootProject\.name = ".*"' "rootProjec
 # 2. build.gradle.kts
 Replace-InFile 'build.gradle.kts' '(?m)^group = ".*"'      "group = `"$Group`""
 Replace-InFile 'build.gradle.kts' '(?m)^version = ".*"'    "version = `"$Version`""
-Replace-InFile 'build.gradle.kts' '(?m)^(\s*name = )".*"'  "`$1`"$Image`""
+Replace-InFile 'build.gradle.kts' '(?m)^val dockerImageName = ".*"' "val dockerImageName = `"$Image`""
 
 # 3. Move Kotlin sources.
 $oldPackage = 'my.bootstrap'
