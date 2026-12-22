@@ -34,7 +34,7 @@ qalipsis {
 
     plugins {
         // Configure here the plugins you want to use.
-        http()
+        netty()
     }
 }
 

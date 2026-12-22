@@ -97,13 +97,12 @@ Most QALIPSIS plugins are added in two places:
    ```kotlin
    qalipsis {
        plugins {
-           http()              // enabled out of the box (used by the example)
+           netty()             // enabled out of the box (HTTP, used by the example)
            // apacheCassandra()
            // jakartaEeMessaging()
            // jdbc()
            // kafka()
            // mongodb()
-           // r2dbcJasync()
            // redisLettuce()
            // ...
        }
