@@ -12,7 +12,7 @@ write Kotlin DSL scenarios under `src/main/kotlin`.
 
 - Kotlin (JVM) + Gradle 8.14 with the Kotlin DSL; daemon and Kotlin toolchain on JDK 21, whatever JDK launches Gradle
 - QALIPSIS Gradle bootstrap plugin (`io.qalipsis.bootstrap`) — version override in `gradle.properties`
-- Apache HTTP client via the `io.qalipsis.plugins.http` plugin
+- HTTP client of the Netty plugin (`io.qalipsis.plugins.netty`)
 - Kotest 5.x + JUnit 5 for tests
 - bmuschko `docker-remote-api` plugin + Shadow plugin for the fat JAR / image (see [`docs/migrate-to-bmuschko-docker.md`](migrate-to-bmuschko-docker.md) for the migration history)
 
@@ -67,7 +67,7 @@ and easy to guess wrong from training data alone.
 - **QALIPSIS user documentation** (DSL, profiles, runtime, configuration): <https://qalipsis.io/docs/user-documentation/latest/>
 - **`qalipsis-examples` repo** — canonical DSL patterns, one scenario per plugin (HTTP, Kafka, JDBC, Cassandra, Mongo, gRPC, …): <https://github.com/qalipsis/qalipsis-examples>
 - **QALIPSIS Gradle plugin** (`io.qalipsis.bootstrap`, `io.qalipsis.cloud`): <https://github.com/qalipsis/qalipsis-gradle-plugin>
-- **HTTP plugin source** (DSL surface, `HttpResult`, `HttpResponse`, request builders): <https://github.com/qalipsis/qalipsis-plugin-http>
+- **Netty plugin source** (HTTP DSL, `ConnectionAndRequestResult`, `HttpResponse`, request builders): <https://github.com/qalipsis/qalipsis-plugins/tree/main/netty>
 - **Cloud publication flow** (token, plugin, CI): [`docs/cloud.md`](docs/cloud.md)
 - **QALIPSIS Cloud product**: <https://qalipsis.io>
 
@@ -87,6 +87,6 @@ jar xf "$JAR" 'io/qalipsis/.../MyClass.class'
 javap -p io/qalipsis/.../MyClass.class
 ```
 
-This is how the `verify` / `HttpResult<INPUT, OUTPUT>` (vs. `HttpResponse<BODY>`) confusion was
+This is how the `verify` / `ConnectionAndRequestResult<INPUT, HttpResponse<BODY>>` confusion was
 resolved when wiring up the example scenario — the API surface had changed and only the
 on-disk jar was authoritative.

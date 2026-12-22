@@ -1,19 +1,20 @@
 package my.bootstrap
 
+import io.netty.handler.codec.http.HttpHeaderValues
+import io.netty.handler.codec.http.HttpMethod
 import io.qalipsis.api.annotations.Property
 import io.qalipsis.api.annotations.Scenario
 import io.qalipsis.api.executionprofile.stages
 import io.qalipsis.api.scenario.scenario
 import io.qalipsis.api.steps.returns
 import io.qalipsis.api.steps.verify
-import io.qalipsis.plugins.http.ConnectionStrategyType
-import io.qalipsis.plugins.http.HttpResult
-import io.qalipsis.plugins.http.configuration.defaults
-import io.qalipsis.plugins.http.http
-import io.qalipsis.plugins.http.httpApache
-import io.qalipsis.plugins.http.request.HttpMethod
+import io.qalipsis.plugins.netty.configuration.defaults
+import io.qalipsis.plugins.netty.http.response.HttpResponse
+import io.qalipsis.plugins.netty.http.spec.http
+import io.qalipsis.plugins.netty.netty
+import io.qalipsis.plugins.netty.socket.ConnectionStrategyType
+import io.qalipsis.plugins.netty.tcp.ConnectionAndRequestResult
 import java.time.Duration
-import org.apache.hc.core5.http.ContentType
 
 /**
  * Example scenario that runs out-of-the-box against the public httpbin.org service.
@@ -50,13 +51,13 @@ class MyBootstrapScenario {
 
             // Defaults shared by every HTTP step in this scenario.
             // Override per-step inside `http { connect { url(...) } }` if needed.
-            httpApache().defaults {
-                connect {
+            netty().defaults {
+                httpConnection {
                     connectionStrategy {
                         shared = true
                         strategyType = ConnectionStrategyType.WARMUP
                     }
-                    url(url = httpServerUrl)
+                    url(httpServerUrl)
                 }
             }
         }
@@ -65,20 +66,20 @@ class MyBootstrapScenario {
             // Produce one payload per minion. `it` is the StepContext.
             .returns { "Hello from QALIPSIS minion ${it.minionId}" }
             // POST the payload to httpbin's /post echo endpoint.
-            .httpApache()
+            .netty()
             .http {
                 name = "echo-post"
                 report { reportErrors = true }
                 request { _, body ->
                     simple(HttpMethod.POST, "/post")
-                        .body(body, ContentType.TEXT_PLAIN)
+                        .body(body, HttpHeaderValues.TEXT_PLAIN)
                 }
             }
             // Verify the HTTP response — throw to mark the iteration as failed.
-            // The http step emits HttpResult<INPUT, BODY>; here input is String and body is String.
+            // The http step emits ConnectionAndRequestResult<INPUT, HttpResponse<BODY>>; here input and body are String.
             // The explicit lambda type helps Kotlin resolve the verify generic.
-            .verify { result: HttpResult<String, String> ->
-                val code = result.response?.code
+            .verify { result: ConnectionAndRequestResult<String, HttpResponse<String>> ->
+                val code = result.response?.status?.code()
                 check(code == 200) { "expected HTTP 200, got $code" }
                 val timeToLastByte = result.meters.timeToLastByte
                 check(timeToLastByte != null && timeToLastByte < Duration.ofSeconds(1)) {
