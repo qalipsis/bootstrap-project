@@ -6,7 +6,8 @@ Notes for AI coding assistants working in this repository.
 
 A starter template for [QALIPSIS](https://qalipsis.io) load-testing scenarios. Users
 clone it, run `./scripts/init.sh` to personalize the package and Docker image name, then
-write Kotlin DSL scenarios under `src/main/kotlin`.
+write Kotlin DSL scenarios under `src/main/kotlin`, or declarative YAML/JSON scenarios under
+`src/main/resources/scenarios`.
 
 ## Tech stack
 
@@ -25,6 +26,7 @@ write Kotlin DSL scenarios under `src/main/kotlin`.
 | `settings.gradle.kts`                         | `rootProject.name` (rewritten by init script).                 |
 | `qalipsis.yml`, `logback.xml`                 | Runtime config (logging, events, metrics).                     |
 | `src/main/kotlin/my/bootstrap/`               | Example scenario — moved by init script.                       |
+| `src/main/resources/scenarios/`               | Declarative example scenario (YAML), same load as the Kotlin one. |
 | `src/test/kotlin/my/bootstrap/`               | Sample test (kotest + JUnit 5).                                |
 | `src/main/docker/Dockerfile`                  | Base image for `./gradlew docker`.                             |
 | `scripts/init.{sh,ps1}`                       | One-shot rename of project, package, image.                    |
@@ -37,7 +39,9 @@ write Kotlin DSL scenarios under `src/main/kotlin`.
 | Command                                  | What it does                                              |
 |------------------------------------------|-----------------------------------------------------------|
 | `./gradlew build`                        | Compile, test, fat JAR.                                   |
-| `./gradlew qalipsisRunAllScenarios`      | Run every `@Scenario` in `src/main/kotlin`.               |
+| `./gradlew qalipsisRunAllScenarios`      | Run every scenario, Kotlin and YAML/JSON.                 |
+| `./gradlew check`                        | Tests + verification of all the scenarios.                |
+| `./gradlew qalipsisScenarioSchema`       | JSON Schema of the YAML/JSON scenarios (IDE completion).  |
 | `./gradlew test`                         | Run JUnit/kotest unit tests only.                         |
 | `./gradlew distZip`                      | Bundle scenarios into a distributable ZIP.                |
 | `./gradlew docker`                       | Build the Docker image.                                   |
@@ -56,7 +60,7 @@ write Kotlin DSL scenarios under `src/main/kotlin`.
 ## When making changes
 
 - Verify `./gradlew build qalipsisRunAllScenarios` passes — both compile and runtime smoke must stay green.
-- If you change `MyBootstrapScenario.kt`, also update `MyBootstrapScenarioTest.kt` and the README quickstart description if behavior changed.
+- If you change `MyBootstrapScenario.kt`, keep `my-yaml-scenario.yaml` equivalent, and also update `MyBootstrapScenarioTest.kt` and the README quickstart description if behavior changed.
 - The init script is exercised by hand; if you change it, smoke-test it on a temp copy before committing.
 
 ## Authoritative external references
