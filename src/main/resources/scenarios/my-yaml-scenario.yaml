@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../../build/qalipsis/scenario-schema.json
+#
+# Example of a declarative scenario: the same load as MyBootstrapScenario.kt, without any Kotlin code.
+# Every YAML or JSON file of src/main/resources/scenarios is packaged with the project and run by QALIPSIS.
+#
+# - `./gradlew qalipsisScenarioSchema` writes the JSON Schema of the steps of your plugins, referenced by the first
+#   line: your IDE then completes and verifies this file.
+# - `./gradlew check` verifies all the scenarios, and fails with the location of any error.
+qalipsis: 1
+scenario:
+  name: my-yaml-scenario
+  description: POSTs to httpbin.org and verifies the response, declared in YAML
+  version: "0.1"
+  # Total virtual users that will execute the scenario.
+  minionsCount: 10
+  # 5 new minions every second.
+  profile:
+    regular: { periodMs: 1000, minionsCountProLaunch: 5 }
+  configuration:
+    http.server.url: { default: "https://httpbin.org", description: URL of the server to load }
+load:
+  # Each minion POSTs a payload to httpbin's /post echo endpoint.
+  - netty.http:
+      name: echo-post
+      connect: { url: "{{ config('http.server.url') }}" }
+      request: { method: POST, uri: /post, body: "Hello from QALIPSIS minion {{ context.minionId }}" }
+  # Marks the iteration as failed when the response is not as expected.
+  - verify: input.response.statusCode == 200 && input.meters.timeToLastByte < duration('1s')
+  - netty.closeHttp: echo-post
