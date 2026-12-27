@@ -2,8 +2,8 @@ package my.bootstrap
 
 import io.netty.handler.codec.http.HttpHeaderValues
 import io.netty.handler.codec.http.HttpMethod
-import io.qalipsis.api.annotations.Property
 import io.qalipsis.api.annotations.Scenario
+import io.qalipsis.api.annotations.ScenarioParameter
 import io.qalipsis.api.executionprofile.stages
 import io.qalipsis.api.scenario.scenario
 import io.qalipsis.api.steps.returns
@@ -32,7 +32,9 @@ class MyBootstrapScenario {
 
     @Scenario(name = "my-new-scenario", description = "POSTs to httpbin.org and verifies the response", version = "0.1")
     fun myBootstrapScenario(
-        @Property("http.server.url", "https://httpbin.org") httpServerUrl: String,
+        @ScenarioParameter(
+            "http.server.url", defaultValue = "https://httpbin.org", description = "URL of the tested server"
+        ) httpServerUrl: String,
     ) {
         scenario {
             // Total virtual users that will execute the scenario.
